@@ -1,0 +1,93 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-primary-dark: #0f1526;
+  --color-primary-navy: #1a2240;
+  --color-primary-navy-light: #232d52;
+  --color-accent-gold: #c9a96e;
+  --color-accent-gold-light: #e0c992;
+  --color-accent-gold-dim: #8a7347;
+  --color-text-white: #f5f0eb;
+  --color-text-cream: #d4c5a9;
+  --color-glass-bg: rgba(26, 34, 64, 0.6);
+  --color-glass-border: rgba(201, 169, 110, 0.15);
+  --font-heading: "Playfair Display", Georgia, serif;
+  --font-body: "Inter", system-ui, sans-serif;
+}
+
+/* Base reset & defaults */
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-primary-dark);
+  color: var(--color-text-white);
+  font-family: var(--font-body);
+  overflow-x: hidden;
+}
+
+/* Selection color */
+::selection {
+  background-color: var(--color-accent-gold);
+  color: var(--color-primary-dark);
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-primary-dark);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-accent-gold-dim);
+  border-radius: 16px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-accent-gold);
+}
+
+/* Utility: gold gradient text */
+.text-gold-gradient {
+  background: linear-gradient(135deg, var(--color-accent-gold), var(--color-accent-gold-light));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Utility: glass card */
+.glass-card {
+  background: var(--color-glass-bg);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--color-glass-border);
+  border-radius: 16px;
+}
+
+/* Utility: gold border glow on hover */
+.gold-hover-glow {
+  transition: box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.gold-hover-glow:hover {
+  border-color: var(--color-accent-gold);
+  box-shadow: 0 0 20px rgba(201, 169, 110, 0.15), 0 0 40px rgba(201, 169, 110, 0.05);
+}
+
+/* Section divider canvas container */
+.scene-container {
+  width: 100%;
+  height: 350px;
+  position: relative;
+  overflow: hidden;
+  background: transparent;
+}
+
+@media (max-width: 768px) {
+  .scene-container {
+    height: 240px;
+  }
+}
