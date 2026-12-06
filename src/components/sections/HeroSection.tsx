@@ -62,7 +62,7 @@ export default function HeroSection() {
 					initial={{ scaleX: 0 }}
 					animate={{ scaleX: 1 }}
 					transition={{ duration: 2, delay: 0.8, ease: "easeOut" }}
-					className="absolute bottom-1/4 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-accent-gold/10 to-transparent origin-right"
+					className="absolute bottom-10 md:bottom-[92px] left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-accent-gold/10 to-transparent origin-right"
 				/>
 			</div>
 
@@ -73,12 +73,12 @@ export default function HeroSection() {
 					initial={{ opacity: 0, scale: 0.7 }}
 					animate={{ opacity: 1, scale: 1 }}
 					transition={{ duration: 1, ease: "easeOut" }}
-					className="mx-auto mb-4 md:mb-6 w-20 h-20 sm:w-24 sm:h-24 md:w-32 md:h-32 rounded-full p-2 bg-gradient-to-b from-primary-navy-light to-primary-dark border border-accent-gold/40 shadow-[0_0_35px_rgba(201,169,110,0.25)] flex items-center justify-center relative group"
+					className="mx-auto mb-4 md:mb-6 w-20 h-20 sm:w-24 sm:h-24 md:w-32 md:h-32 rounded-full overflow-hidden p-1 bg-[#0e1523] border border-accent-gold/40 shadow-[0_0_35px_rgba(201,169,110,0.25)] flex items-center justify-center relative group"
 				>
 					<img
-						src="/images/logos/eagle-logo.svg"
-						alt="Shahbaz Tailoring Emblem"
-						className="w-full h-full object-contain filter drop-shadow-[0_2px_10px_rgba(201,169,110,0.4)]"
+						src="/images/logos/shahbaz-logo.svg"
+						alt="Shahbaz Tailoring Excellence logo"
+						className="w-full h-full object-contain"
 					/>
 					<div className="absolute inset-0 rounded-full border border-accent-gold/30 animate-pulse" />
 				</motion.div>
@@ -89,8 +89,8 @@ export default function HeroSection() {
 					transition={{ duration: 0.8, delay: 0.2 }}
 					className="mb-4 md:mb-6"
 				>
-					<span className="inline-block px-3.5 py-1.5 sm:px-6 sm:py-2 rounded-[16px] border border-accent-gold/30 text-accent-gold text-xs sm:text-sm tracking-[0.16em] sm:tracking-[0.25em] uppercase bg-primary-navy/40 backdrop-blur-sm">
-						Est. in Lahore — Perfected in Islamabad
+					<span className="inline-block px-3.5 py-1.5 sm:px-6 sm:py-2 rounded-[16px] border border-accent-gold/30 text-accent-gold text-xs sm:text-sm tracking-[0.16em] sm:tracking-[0.25em] uppercase bg-primary-navy/60">
+						Est. in Lahore · Perfected in Islamabad
 					</span>
 				</motion.div>
 
@@ -120,7 +120,7 @@ export default function HeroSection() {
 				>
 					Where Heritage Meets Excellence. Three generations of master
 					craftsmanship, trusted by Pakistan&apos;s finest institutions for over
-					25 years.
+					30 years.
 				</motion.p>
 
 				<motion.div
@@ -129,10 +129,18 @@ export default function HeroSection() {
 					transition={{ duration: 0.8, delay: 1.0 }}
 					className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 w-full sm:w-auto"
 				>
-					<GoldButton href={WHATSAPP_LINK} external className="w-full sm:w-auto text-center justify-center">
+					<GoldButton
+						href={WHATSAPP_LINK}
+						external
+						className="w-full sm:w-auto text-center justify-center"
+					>
 						Book Your Appointment
 					</GoldButton>
-					<GoldButton href="#services" variant="outline" className="w-full sm:w-auto text-center justify-center">
+					<GoldButton
+						href="#services"
+						variant="outline"
+						className="w-full sm:w-auto text-center justify-center"
+					>
 						Explore Services
 					</GoldButton>
 				</motion.div>

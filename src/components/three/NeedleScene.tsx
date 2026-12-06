@@ -1,234 +1,207 @@
 "use client";
 
-import { useRef, useMemo } from "react";
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { useEffect, useMemo, useRef } from "react";
+import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
+import { Line2 } from "three/examples/jsm/lines/Line2.js";
+import { LineGeometry } from "three/examples/jsm/lines/LineGeometry.js";
+import { LineMaterial } from "three/examples/jsm/lines/LineMaterial.js";
+import {
+  PAGE,
+  PageSurface,
+  SceneShell,
+  easeInOut,
+  range,
+  updateLinePositions,
+  useMetalMaterials,
+  useSmoothProgress,
+  type SceneProps,
+} from "./shared";
 
-interface SceneProps {
-  progress: number;
+/*
+ * Services to Our Story.
+ * As the story section slides up over Services, a needle whip-stitches a
+ * gold border along its leading edge. The finished seam stays as its trim.
+ */
+
+const THREAD_POINTS = 14;
+
+// Per-frame scratch objects (one needle scene on the page), kept outside React.
+const TMP = {
+  tip: new THREE.Vector3(),
+  next: new THREE.Vector3(),
+  body: new THREE.Vector3(),
+  eye: new THREE.Vector3(),
+  anchor: new THREE.Vector3(),
+  mid: new THREE.Vector3(),
+  q: new THREE.Quaternion(),
+  up: new THREE.Vector3(0, 1, 0),
+  pts: new Float32Array(THREAD_POINTS * 3),
+};
+
+function useNeedleGeometry() {
+  return useMemo(() => {
+    // Tip at the origin, body along +Y.
+    const profile = [
+      [0, 0],
+      [0.004, 0.02],
+      [0.012, 0.09],
+      [0.017, 0.2],
+      [0.018, 0.95],
+      [0.022, 1.03],
+      [0.024, 1.11],
+      [0.02, 1.17],
+      [0.0, 1.19],
+    ].map(([x, y]) => new THREE.Vector2(x, y));
+    return new THREE.LatheGeometry(profile, 32);
+  }, []);
 }
 
-function NeedleModel({
-  progress,
-  startX,
-  endX,
-}: {
-  progress: number;
-  startX: number;
-  endX: number;
-}) {
-  const needleGroup = useRef<THREE.Group>(null);
-
-  const goldMetal = useMemo(
-    () =>
-      new THREE.MeshStandardMaterial({
-        color: "#e6c36a",
-        metalness: 0.95,
-        roughness: 0.12,
-      }),
-    []
-  );
-
-  const eyeMaterial = useMemo(
-    () =>
-      new THREE.MeshStandardMaterial({
-        color: "#fae08c",
-        metalness: 0.85,
-        roughness: 0.18,
-      }),
-    []
-  );
-
-  useFrame((_, delta) => {
-    if (!needleGroup.current) return;
-
-    // Needle moves across the full seam span
-    const targetX = THREE.MathUtils.lerp(startX, endX, progress);
-    needleGroup.current.position.x = THREE.MathUtils.damp(
-      needleGroup.current.position.x,
-      targetX,
-      12,
-      delta
-    );
-
-    // Dipping up and down sewing motion (piercing through fabric)
-    const stitchCycle = Math.sin(progress * Math.PI * 22);
-    needleGroup.current.position.y = stitchCycle * 0.42;
-    needleGroup.current.position.z = Math.cos(progress * Math.PI * 22) * 0.22;
-
-    // Dynamic needle angle as it pierces through the cloth
-    needleGroup.current.rotation.z = THREE.MathUtils.degToRad(-30 + stitchCycle * 22);
-    needleGroup.current.rotation.x = THREE.MathUtils.degToRad(stitchCycle * 16);
-  });
-
-  return (
-    <group ref={needleGroup} position={[startX, 0, 0]} scale={0.72}>
-      {/* Needle Point / Tip */}
-      <mesh position={[0, -1.2, 0]} material={goldMetal}>
-        <coneGeometry args={[0.04, 0.5, 16]} />
-      </mesh>
-
-      {/* Needle Shaft */}
-      <mesh position={[0, 0, 0]} material={goldMetal}>
-        <cylinderGeometry args={[0.04, 0.04, 2.0, 16]} />
-      </mesh>
-
-      {/* Needle Head with Eyelet */}
-      <mesh position={[0, 1.15, 0]} material={eyeMaterial}>
-        <cylinderGeometry args={[0.06, 0.04, 0.35, 16]} />
-      </mesh>
-
-      {/* Needle Eye Hole (Toroid/Ring) */}
-      <mesh position={[0, 1.25, 0]} rotation={[0, Math.PI / 2, 0]} material={eyeMaterial}>
-        <torusGeometry args={[0.06, 0.02, 12, 24]} />
-      </mesh>
-
-      {/* Gold Thread Trailing from Needle */}
-      <mesh position={[0.22, 1.45, 0.1]} rotation={[0, 0, -0.6]}>
-        <cylinderGeometry args={[0.015, 0.015, 0.9, 8]} />
-        <meshBasicMaterial color="#ffd875" />
-      </mesh>
-    </group>
-  );
-}
-
-function RidgedJoinedFabrics({
-  progress,
-  width,
-}: {
-  progress: number;
-  width: number;
-}) {
-  const topCloth = useRef<THREE.Mesh>(null);
-  const bottomCloth = useRef<THREE.Mesh>(null);
-
-  // Generate realistic fabric drape with physical 3D ripples/ridges
-  const [topGeo, bottomGeo] = useMemo(() => {
-    const halfH = 1.35;
-    const segX = Math.min(180, Math.floor(width * 14));
-    const segY = 24;
-
-    const buildGeo = (isTop: boolean) => {
-      const geo = new THREE.PlaneGeometry(width, halfH, segX, segY);
-      const pos = geo.attributes.position;
-      for (let i = 0; i < pos.count; i++) {
-        const x = pos.getX(i);
-        const y = pos.getY(i);
-        // Rich suiting textile ridges and natural drape ripples
-        const ridge1 = Math.sin(x * 2.6 + (isTop ? y : -y) * 1.8) * 0.085;
-        const ridge2 = Math.cos(x * 1.3 - y * 2.0) * 0.045;
-        const hemFray = Math.sin(y * 7) * 0.02;
-        pos.setZ(i, ridge1 + ridge2 + hemFray);
-      }
-      geo.computeVertexNormals();
-      return geo;
-    };
-
-    return [buildGeo(true), buildGeo(false)];
-  }, [width]);
-
-  const navyMaterial = useMemo(
-    () =>
-      new THREE.MeshStandardMaterial({
-        color: "#161e38",
-        roughness: 0.85,
-        metalness: 0.1,
-        side: THREE.DoubleSide,
-      }),
-    []
-  );
-
-  const stitchMaterial = useMemo(
-    () =>
-      new THREE.MeshStandardMaterial({
-        color: "#ffd875",
-        roughness: 0.2,
-        metalness: 0.85,
-      }),
-    []
-  );
-
-  // Stitches distributed across the full width
-  const totalStitches = Math.max(24, Math.floor(width * 2.4));
-  const stitches = useMemo(() => {
-    const startX = -width / 2 + 1.2;
-    const endX = width / 2 - 1.2;
-    return Array.from({ length: totalStitches }, (_, i) => {
-      const x = THREE.MathUtils.lerp(startX, endX, i / (totalStitches - 1));
-      return { x, angle: (i % 2 === 0 ? 1 : -1) * 0.28 };
-    });
-  }, [width, totalStitches]);
-
-  useFrame(() => {
-    if (!topCloth.current || !bottomCloth.current) return;
-    // Two separated fabric sections get sewn tightly together
-    const gap = THREE.MathUtils.lerp(0.38, 0.03, progress);
-    topCloth.current.position.y = 0.72 + gap;
-    bottomCloth.current.position.y = -0.72 - gap;
-  });
-
-  const visibleStitchCount = Math.floor(progress * (totalStitches + 1));
-
-  return (
-    <group position={[0, 0, 0]}>
-      {/* Upper Section Cloth with Ridges */}
-      <mesh ref={topCloth} geometry={topGeo} position={[0, 0.72, 0]} material={navyMaterial} />
-
-      {/* Lower Section Cloth with Ridges */}
-      <mesh ref={bottomCloth} geometry={bottomGeo} position={[0, -0.72, 0]} material={navyMaterial} />
-
-      {/* Dynamic Gold Stitches Joining the Two Clothes */}
-      <group position={[0, 0, 0.06]}>
-        {stitches.slice(0, visibleStitchCount).map((st, idx) => (
-          <mesh
-            key={idx}
-            position={[st.x, 0, 0]}
-            rotation={[0, 0, st.angle]}
-            material={stitchMaterial}
-          >
-            <capsuleGeometry args={[0.025, 0.18, 8, 8]} />
-          </mesh>
-        ))}
-      </group>
-    </group>
-  );
-}
-
-function SceneContent({ progress }: { progress: number }) {
+function Seam({ progressRef }: { progressRef: SceneProps["progressRef"] }) {
   const { viewport } = useThree();
-  const clothWidth = Math.max(viewport.width + 3, 20);
-  const isMobile = viewport.width < 7;
-  const startX = -clothWidth / 2 + (isMobile ? 0.8 : 1.4);
-  const endX = clothWidth / 2 - (isMobile ? 0.6 : 1.0);
+  const vw = viewport.width;
+  const vh = viewport.height;
+  const u = Math.min(vh / 3.2, vw / 4); // unit scale; smaller on narrow screens
+
+  const smooth = useSmoothProgress(progressRef);
+  const m = useMetalMaterials();
+  const needleGeo = useNeedleGeometry();
+
+  const needle = useRef<THREE.Group>(null);
+  const stitchesRef = useRef<THREE.InstancedMesh>(null);
+
+  // Whip stitch layout: slanted stitches crossing the seam.
+  const h = 0.11 * u;
+  const dx = 0.13 * u;
+  const pitch = 0.24 * u;
+  const x0 = -vw / 2 - 0.4;
+  const count = Math.ceil((vw + 0.8) / pitch);
+  const A = (i: number) => new THREE.Vector3(x0 + i * pitch - dx / 2, -h, 0);
+  const B = (i: number) => new THREE.Vector3(x0 + i * pitch + dx / 2, h, 0);
+
+  const stitchGeo = useMemo(() => {
+    const curve = new THREE.QuadraticBezierCurve3(
+      new THREE.Vector3(-dx / 2, -h, 0),
+      new THREE.Vector3(0, 0, 0.04 * u),
+      new THREE.Vector3(dx / 2, h, 0)
+    );
+    return new THREE.TubeGeometry(curve, 16, 0.012 * u, 8, false);
+  }, [dx, h, u]);
+
+  const thread = useMemo(() => {
+    const geo = new LineGeometry();
+    geo.setPositions(new Array(THREAD_POINTS * 3).fill(0));
+    const mat = new LineMaterial({ color: new THREE.Color(PAGE.thread), linewidth: 2.6 });
+    return new Line2(geo, mat);
+  }, []);
+  useEffect(() => () => {
+    thread.geometry.dispose();
+    thread.material.dispose();
+  }, [thread]);
+
+  const tmp = TMP;
+  const threadRef = useRef<Line2>(null);
+
+  /** Tip position for a stitch phase f (whole part = stitch index). */
+  const tipAt = (f: number, out: THREE.Vector3) => {
+    const i = Math.floor(f);
+    const t = f - i;
+    if (t < 0.55) {
+      // Arc over the seam from hole A_i, then dive in at B_i.
+      const s = t / 0.55;
+      const e = easeInOut(s);
+      out.lerpVectors(A(i), B(i), e);
+      out.z = (0.5 * Math.sin(Math.PI * s) - 0.12 * s * s * s) * u;
+    } else {
+      // Travel under the cloth and surface at A_{i+1}.
+      const s = (t - 0.55) / 0.45;
+      out.lerpVectors(B(i), A(i + 1), s);
+      out.z = -0.12 * (1 - s) * u;
+    }
+    return out;
+  };
+
+  useFrame((_, dt) => {
+    const p = smooth.current ?? 0;
+    const sew = range(p, 0.03, 0.8);
+    const f = sew * count;
+
+    if (stitchesRef.current) {
+      stitchesRef.current.count = Math.min(count, Math.max(0, Math.floor(f + 0.45)));
+    }
+
+    // Needle: follow the tip path; once the seam is done it lifts away to the right.
+    const g = needle.current;
+    if (!g) return;
+    const exit = easeInOut(range(p, 0.8, 0.95));
+    const fc = Math.min(f, count - 0.001);
+    tipAt(fc, tmp.tip);
+    tipAt(fc + 0.02, tmp.next);
+    tmp.body.subVectors(tmp.tip, tmp.next).normalize();
+    tmp.body.z = Math.max(tmp.body.z, 0.55);
+    tmp.body.normalize();
+    tmp.tip.x += exit * (vw * 0.6);
+    tmp.tip.z += exit * 1.6 * u;
+
+    g.position.copy(tmp.tip);
+    tmp.q.setFromUnitVectors(tmp.up, tmp.body);
+    g.quaternion.slerp(tmp.q, 1 - Math.exp(-14 * Math.min(dt, 0.1)));
+    g.visible = exit < 1;
+    const line = threadRef.current;
+    if (!line) return;
+    line.visible = exit < 1 && sew > 0;
+
+    // Thread runs from the needle's eye back to the last hole it left.
+    tmp.eye.set(0, 1.1 * 1.05 * u, 0).applyQuaternion(g.quaternion).add(g.position);
+    const i = Math.floor(fc);
+    tmp.anchor.copy(fc - i < 0.55 ? A(i) : B(i));
+    tmp.mid.lerpVectors(tmp.anchor, tmp.eye, 0.5);
+    tmp.mid.y -= 0.08 * u;
+    tmp.mid.z += 0.06 * u;
+    for (let k = 0; k < THREAD_POINTS; k++) {
+      const t = k / (THREAD_POINTS - 1);
+      const a = (1 - t) * (1 - t);
+      const bq = 2 * (1 - t) * t;
+      const c = t * t;
+      tmp.pts[k * 3] = a * tmp.anchor.x + bq * tmp.mid.x + c * tmp.eye.x;
+      tmp.pts[k * 3 + 1] = a * tmp.anchor.y + bq * tmp.mid.y + c * tmp.eye.y;
+      tmp.pts[k * 3 + 2] = a * tmp.anchor.z + bq * tmp.mid.z + c * tmp.eye.z;
+    }
+    updateLinePositions(line.geometry, tmp.pts);
+  });
+
+  const placeStitches = (mesh: THREE.InstancedMesh | null) => {
+    stitchesRef.current = mesh;
+    if (!mesh) return;
+    const mtx = new THREE.Matrix4();
+    for (let i = 0; i < count; i++) {
+      mtx.makeTranslation(x0 + i * pitch, 0, 0.003);
+      mesh.setMatrixAt(i, mtx);
+    }
+    mesh.instanceMatrix.needsUpdate = true;
+  };
 
   return (
-    <group scale={isMobile ? 0.75 : 1}>
-      <ambientLight intensity={0.9} color="#edf3ff" />
-      <directionalLight position={[4, 6, 4]} intensity={2.6} color="#ffe5a3" />
-      <directionalLight position={[-4, -3, 2]} intensity={0.9} color="#9ec0ff" />
-      <pointLight position={[0, 0, 2]} intensity={1.6} color="#ffd466" />
-
-      <RidgedJoinedFabrics progress={progress} width={clothWidth} />
-      <NeedleModel progress={progress} startX={startX} endX={endX} />
+    <group>
+      <PageSurface />
+      <instancedMesh frustumCulled={false} ref={placeStitches} args={[stitchGeo, m.thread, count]} />
+      <group ref={needle} scale={1.05 * u}>
+        <mesh geometry={needleGeo} material={m.steel} />
+        {/* Eye: a dark slot through the head */}
+        <mesh position={[0, 1.1, 0]} scale={[1, 1, 4.2]}>
+          <capsuleGeometry args={[0.0065, 0.05, 4, 12]} />
+          <meshBasicMaterial color="#0b0f1c" />
+        </mesh>
+      </group>
+      <primitive ref={threadRef} object={thread} />
     </group>
   );
 }
 
-export default function NeedleScene({ progress }: SceneProps) {
+export default function NeedleScene({ progressRef, active, invalidateRef }: SceneProps) {
   return (
-    <div className="w-full h-full relative">
-      <Canvas
-        camera={{ position: [0, 0, 4.0], fov: 42 }}
-        gl={{ antialias: true, alpha: true }}
-      >
-        <SceneContent progress={progress} />
-      </Canvas>
-
-      <div className="absolute bottom-2.5 left-1/2 -translate-x-1/2 pointer-events-none text-center px-4 w-full">
-        <span className="text-[10px] sm:text-xs uppercase tracking-[0.16em] sm:tracking-[0.22em] text-accent-gold/90 font-semibold bg-primary-dark/90 px-3.5 py-1 sm:px-4 sm:py-1.5 rounded-full border border-accent-gold/25 backdrop-blur-md shadow-md whitespace-nowrap inline-block">
-          🧵 Hand-Stitched Heritage Bonding
-        </span>
-      </div>
-    </div>
+    <SceneShell active={active} invalidateRef={invalidateRef} camera={{ position: [0, 0, 6], fov: 30 }}>
+      <Seam progressRef={progressRef} />
+    </SceneShell>
   );
 }

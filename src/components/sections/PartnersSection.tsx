@@ -9,7 +9,7 @@ export default function PartnersSection() {
 			<div className="max-w-7xl mx-auto px-6">
 				<SectionHeading
 					title="Trusted by Pakistan's Finest"
-					subtitle="For over two decades, we have been the trusted tailoring partner for Pakistan's most prestigious defense and educational institutions."
+					subtitle="For over three decades, we have been the trusted tailoring partner for Pakistan's most prestigious defense and educational institutions."
 				/>
 
 				{/* Stats */}
@@ -17,8 +17,8 @@ export default function PartnersSection() {
 					className="flex flex-wrap justify-center gap-12 md:gap-20 mb-16"
 					data-animate="up"
 				>
-					<StatCounter target={25} label="Years with Pakistan Air Force" />
-					<StatCounter target={25} label="Years with PAC Kamra" />
+					<StatCounter target={30} label="Years with Pakistan Air Force" />
+					<StatCounter target={30} label="Years with PAC Kamra" />
 					<StatCounter target={100000} suffix="+" label="Uniforms Delivered" />
 				</div>
 

@@ -1,8 +1,10 @@
+import type { SvgIconComponent } from "@mui/icons-material";
+
 export interface ServiceItem {
   id: string;
   title: string;
   description: string;
-  icon: string;
+  icon: SvgIconComponent;
 }
 
 export interface TimelineEvent {

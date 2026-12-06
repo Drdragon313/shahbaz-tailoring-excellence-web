@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Playfair_Display, Inter } from "next/font/google";
+import { AppRouterCacheProvider } from "@mui/material-nextjs/v16-appRouter";
 import "./globals.css";
 
 const playfair = Playfair_Display({
@@ -19,7 +20,7 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: "Shahbaz Tailoring Excellence | Premium Bespoke Tailoring in Islamabad",
   description:
-    "Heritage craftsmanship meets modern elegance. Bespoke tailoring for men & women — suits, sherwanis, uniforms & more. Trusted by Pakistan Air Force for 25+ years. Located in Pakistan Town, Islamabad.",
+    "Heritage craftsmanship meets modern elegance. Bespoke tailoring for men & women: suits, sherwanis, uniforms & more. Trusted by Pakistan Air Force for 30+ years. Located in Pakistan Town, Islamabad.",
   keywords: [
     "tailor islamabad",
     "bespoke tailoring",
@@ -30,14 +31,14 @@ export const metadata: Metadata = {
   ],
   icons: {
     icon: [
-      { url: "/images/logos/submark-emblem.svg", type: "image/svg+xml" },
+      { url: "/images/logos/shahbaz-logo.svg", type: "image/svg+xml" },
     ],
-    shortcut: "/images/logos/submark-emblem.svg",
-    apple: "/images/logos/submark-emblem.svg",
+    shortcut: "/images/logos/shahbaz-logo.svg",
+    apple: "/images/logos/shahbaz-logo.svg",
   },
   openGraph: {
     title: "Shahbaz Tailoring Excellence",
-    description: "Where Heritage Meets Excellence — Premium Bespoke Tailoring in Islamabad",
+    description: "Where Heritage Meets Excellence. Premium Bespoke Tailoring in Islamabad",
     type: "website",
   },
 };
@@ -45,7 +46,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${playfair.variable} ${inter.variable} h-full`}>
-      <body className="min-h-full flex flex-col antialiased">{children}</body>
+      <body className="min-h-full flex flex-col antialiased">
+        {/* Material icons: styles go in an "mui" CSS layer so Tailwind utilities still win. */}
+        <AppRouterCacheProvider options={{ enableCssLayer: true }}>{children}</AppRouterCacheProvider>
+      </body>
     </html>
   );
 }

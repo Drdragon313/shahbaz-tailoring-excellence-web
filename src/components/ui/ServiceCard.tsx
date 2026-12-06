@@ -1,6 +1,8 @@
 "use client";
 
 import { motion } from "framer-motion";
+import ArrowForwardRounded from "@mui/icons-material/ArrowForwardRounded";
+import IconBadge from "@/components/ui/IconBadge";
 import type { ServiceItem } from "@/types";
 
 interface ServiceCardProps {
@@ -18,8 +20,8 @@ export default function ServiceCard({ service, index }: ServiceCardProps) {
       whileHover={{ y: -8, transition: { duration: 0.3 } }}
       className="glass-card gold-hover-glow p-8 flex flex-col items-center text-center group cursor-default"
     >
-      <div className="text-5xl mb-6 group-hover:scale-110 transition-transform duration-300">
-        {service.icon}
+      <div className="mb-6 group-hover:scale-110 transition-transform duration-300">
+        <IconBadge icon={service.icon} size="lg" />
       </div>
       <h3 className="font-[family-name:var(--font-heading)] text-xl md:text-2xl font-semibold text-accent-gold-light mb-4">
         {service.title}
@@ -35,7 +37,8 @@ export default function ServiceCard({ service, index }: ServiceCardProps) {
         rel="noopener noreferrer"
         className="mt-6 text-xs uppercase tracking-widest text-accent-gold/80 group-hover:text-accent-gold font-semibold flex items-center gap-1.5 transition-colors"
       >
-        Inquire Service <span>→</span>
+        Inquire Service
+        <ArrowForwardRounded className="transition-transform group-hover:translate-x-1" sx={{ fontSize: 14 }} />
       </a>
     </motion.div>
   );
