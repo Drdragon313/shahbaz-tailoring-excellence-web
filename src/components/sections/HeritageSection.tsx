@@ -11,7 +11,7 @@ export default function HeritageSection() {
       <div className="relative max-w-5xl mx-auto px-6">
         <SectionHeading
           title="A Legacy of Craftsmanship"
-          subtitle="From the streets of Lahore to the skies of Pakistan — our story is woven with passion, precision, and an unyielding pursuit of excellence."
+          subtitle="From the streets of Lahore to the skies of Pakistan, our story is woven with passion, precision, and an unyielding pursuit of excellence."
         />
 
         {/* Timeline gold line (desktop only) */}

@@ -1,7 +1,11 @@
 import Link from "next/link";
+import LocationOnOutlined from "@mui/icons-material/LocationOnOutlined";
+import PhoneInTalkOutlined from "@mui/icons-material/PhoneInTalkOutlined";
+import WhatsApp from "@mui/icons-material/WhatsApp";
 import {
 	NAV_LINKS,
 	PHONE_NUMBER,
+	PHONE_NUMBER_2,
 	ADDRESS,
 	WHATSAPP_LINK
 } from "@/lib/constants";
@@ -14,11 +18,11 @@ export default function Footer() {
 					{/* Brand */}
 					<div>
 						<div className="flex items-center gap-3 mb-4">
-							<div className="w-12 h-12 rounded-full overflow-hidden border border-accent-gold/40 p-0.5 bg-primary-dark shadow-[0_0_15px_rgba(201,169,110,0.2)]">
+							<div className="w-12 h-12 rounded-full overflow-hidden border border-accent-gold/40 bg-[#0e1523] shadow-[0_0_15px_rgba(201,169,110,0.2)] p-0.5">
 								<img
-									src="/images/logos/eagle-logo.svg"
-									alt="Shahbaz Tailoring Emblem"
-									className="w-full h-full object-contain"
+									src="/images/logos/shahbaz-logo.svg"
+									alt="Shahbaz Tailoring Excellence logo"
+									className="w-full h-full object-cover"
 								/>
 							</div>
 							<div className="flex flex-col">
@@ -62,20 +66,31 @@ export default function Footer() {
 						</h4>
 						<ul className="space-y-3 text-text-cream text-sm">
 							<li className="flex items-start gap-2">
-								<span className="text-accent-gold mt-0.5">📍</span>
+								<LocationOnOutlined
+									className="text-accent-gold mt-0.5"
+									sx={{ fontSize: 18 }}
+								/>
 								<span>{ADDRESS}</span>
 							</li>
 							<li className="flex items-center gap-2">
-								<span className="text-accent-gold">📞</span>
-								<a
-									href={`tel:${PHONE_NUMBER}`}
-									className="hover:text-accent-gold transition-colors"
-								>
-									{PHONE_NUMBER}
-								</a>
+								<PhoneInTalkOutlined
+									className="text-accent-gold"
+									sx={{ fontSize: 18 }}
+								/>
+								<span className="flex flex-wrap gap-x-3">
+									{[PHONE_NUMBER, PHONE_NUMBER_2].map((num) => (
+										<a
+											key={num}
+											href={`tel:${num}`}
+											className="hover:text-accent-gold transition-colors"
+										>
+											{num}
+										</a>
+									))}
+								</span>
 							</li>
 							<li className="flex items-center gap-2">
-								<span className="text-accent-gold">💬</span>
+								<WhatsApp className="text-accent-gold" sx={{ fontSize: 18 }} />
 								<a
 									href={WHATSAPP_LINK}
 									target="_blank"
